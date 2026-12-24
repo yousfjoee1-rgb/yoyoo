@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لـ yoyo ❤️</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(135deg, #2b0a1e, #5a1038, #1a0716);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* خلفية الورود والقلوب المتحركة */
+  .bg-float { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .bg-float span { position: absolute; bottom: -60px; opacity: .7; animation: rise linear forwards; }
+  @keyframes rise {
+    to { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* شاشة القفل - الخاتم */
+  #lock {
+    position: fixed; inset: 0; z-index: 100;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(circle, #3d0c28, #12040c);
+    transition: opacity 1s, visibility 1s;
+  }
+  #lock.hide { opacity: 0; visibility: hidden; }
+  .scene { perspective: 800px; margin-bottom: 30px; }
+  .ring {
+    position: relative;
+    width: 150px; height: 150px; border-radius: 50%;
+    border: 18px solid transparent;
+    border-top-color: #ffd1e3; border-bottom-color: #ff5c8a;
+    box-shadow: 0 0 40px #ff5c8a, inset 0 0 20px #ff9fbf;
+    animation: spin3d 4s linear infinite;
+    transform-style: preserve-3d;
+  }
+  .ring::after {
+    content: "💎"; position: absolute; top: -18px; left: 50%;
+    transform: translateX(-50%); font-size: 34px;
+  }
+  @keyframes spin3d {
+    from { transform: rotateY(0deg) rotateX(15deg); }
+    to   { transform: rotateY(360deg) rotateX(15deg); }
+  }
+  .lock-title { font-size: 22px; margin-bottom: 18px; text-shadow: 0 0 10px #ff5c8a; }
+  #pwd {
+    padding: 12px 18px; border-radius: 30px; border: none; outline: none;
+    text-align: center; font-size: 18px; width: 240px;
+    background: rgba(255,255,255,.15); color: #fff; backdrop-filter: blur(8px);
+  }
+  #unlockBtn {
+    margin-top: 14px; padding: 10px 34px; border: none; border-radius: 30px;
+    background: linear-gradient(90deg, #ff5c8a, #ff9fbf); color: #fff;
+    font-size: 17px; cursor: pointer; box-shadow: 0 0 18px #ff5c8a;
+  }
+  #err {
+    margin-top: 16px; font-size: 18px; color: #ffb3c9; min-height: 28px;
+  }
+  #err.shake { animation: shake .4s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); }
+  }
+
+  /* المحتوى الرئيسي */
+  #site { position: relative; z-index: 1; padding: 30px 16px 60px; max-width: 1100px; margin: auto; }
+  header { text-align: center; margin-bottom: 30px; }
+  header h1 { font-size: 46px; text-shadow: 0 0 20px #ff5c8a; }
+  header p { font-size: 18px; opacity: .9; margin-top: 8px; }
+
+  h2 { font-size: 28px; text-align: center; margin: 40px 0 20px; text-shadow: 0 0 12px #ff5c8a; }
+
+  .glass {
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.25);
+    border-radius: 22px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 32px rgba(0,0,0,.3);
+    padding: 22px;
+    transition: transform .4s, box-shadow .4s;
+  }
+  .glass:hover { transform: translateY(-6px) rotateX(4deg); box-shadow: 0 16px 40px rgba(255,92,138,.4); }
+
+  /* العداد */
+  .counter { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+  .counter .glass { text-align: center; }
+  .counter .num { font-size: 38px; font-weight: bold; color: #ffd1e3; }
+  .counter .lbl { font-size: 15px; opacity: .85; margin-top: 4px; }
+  #since { text-align: center; margin-top: 16px; font-size: 16px; opacity: .9; }
+
+  /* الرسائل */
+  .messages { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+  .messages .glass { font-size: 18px; line-height: 1.9; text-align: center; opacity: 0; transform: translateY(30px); }
+  .messages .glass.show { opacity: 1; transform: none; transition: all .8s; }
+
+  /* الهدايا */
+  #giftCanvasWrap {
+    height: 340px; border-radius: 22px; overflow: hidden;
+    background: radial-gradient(circle, rgba(255,255,255,.2), rgba(255,255,255,.04));
+    border: 1px solid rgba(255,255,255,.25);
+  }
+  .gift-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 16px 0; }
+  .gift-btns button {
+    padding: 10px 18px; border-radius: 25px; border: 1px solid rgba(255,255,255,.4);
+    background: rgba(255,255,255,.12); color: #fff; cursor: pointer; font-size: 15px;
+    transition: .3s;
+  }
+  .gift-btns button:hover { background: #ff5c8a; }
+  .gift-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin-top: 20px;
+  }
+  .gift-grid .glass { text-align: center; font-size: 17px; cursor: pointer; }
+  .gift-grid .emo { font-size: 50px; display: block; margin-bottom: 8px; animation: bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-8px) rotate(5deg); } }
+
+  footer { text-align: center; margin-top: 50px; font-size: 16px; opacity: .8; }
+
+  /* مشغل الأغنية (مخفي) */
+  #songFrame {
+    position: fixed; bottom: 0; left: 0; width: 1px; height: 1px;
+    opacity: 0; pointer-events: none; border: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-float" id="bgFloat"></div>
+
+<!-- شاشة القفل -->
+<div id="lock">
+  <div class="scene"><div class="ring"></div></div>
+  <div class="lock-title">أدخلي كلمة السر يا yoyo 💕</div>
+  <input type="password" id="pwd" placeholder="كلمة السر" inputmode="numeric">
+  <br>
+  <button id="unlockBtn">افتحي القلب 💖</button>
+  <div id="err"></div>
+</div>
+
+<!-- الموقع -->
+<div id="site">
+  <header class="glass">
+    <h1>yoyo 💖</h1>
+    <p>كل يوم معاكي أجمل من اللي قبله</p>
+  </header>
+
+  <h2>⏳ من أول يوم في حياتنا سوا</h2>
+  <div class="counter">
+    <div class="glass"><div class="num" id="dTotal">0</div><div class="lbl">يوم</div></div>
+    <div class="glass"><div class="num" id="hh">0</div><div class="lbl">ساعة</div></div>
+    <div class="glass"><div class="num" id="mm">0</div><div class="lbl">دقيقة</div></div>
+    <div class="glass"><div class="num" id="ss">0</div><div class="lbl">ثانية</div></div>
+  </div>
+  <div id="since">منذ 15 / 1 / 2026 ❤️</div>
+
+  <h2>💌 كلام من قلبي</h2>
+  <div class="messages" id="messages">
+    <div class="glass">إنتي أجمل حاجة حصلت في حياتي، وكل يوم بحبك أكتر من اللي قبله 💕</div>
+    <div class="glass">ضحكتك بتنور يومي، ولما بتزعلي دلعك بيخليني أحبك أكتر 🌹</div>
+    <div class="glass">إنتي حضني الدافي وملجأي الحلو، ومعاكي الدنيا أحلى بكتير 💖</div>
+    <div class="glass">يا أحلى دلع في الدنيا، قلبي ليكي لوحدك ومش هيحب غيرك أبداً 😘</div>
+    <div class="glass">كل لحظة معاكي حكاية جميلة، وأنا مستني الفصل اللي جاي معاكي 🥰</div>
+    <div class="glass">بحبك يا yoyo، بحبك بكل حاجة فيا، وبحب كل تفصيلة فيكي ✨</div>
+  </div>
+
+  <h2>🎁 هدايا ليكي</h2>
+  <div class="glass">
+    <div id="giftCanvasWrap"></div>
+    <div class="gift-btns">
+      <button data-gift="coffee">☕ آيس كوفي</button>
+      <button data-gift="shawarma">🌯 شاورما فراخ</button>
+      <button data-gift="teddy">🧸 دبدوب</button>
+    </div>
+  </div>
+
+  <div class="gift-grid">
+    <div class="glass" onclick="alert('ورد أحمر ليكي 🌹')"><span class="emo">🌹</span>باقة ورد</div>
+    <div class="glass" onclick="alert('شوكولاتة ليكي 🍫')"><span class="emo">🍫</span>شوكولاتة</div>
+    <div class="glass" onclick="alert('خاتم حب ليكي 💍')"><span class="emo">💍</span>خاتم</div>
+    <div class="glass" onclick="alert('كيكة ليكي 🎂')"><span class="emo">🎂</span>كيكة</div>
+    <div class="glass" onclick="alert('هدية مفاجأة ليكي 🎁')"><span class="emo">🎁</span>مفاجأة</div>
+    <div class="glass" onclick="alert('قمر ليكي 🌙')"><span class="emo">🌙</span>قمر</div>
+  </div>
+
+  <footer>لـ yoyo من حبيبك الذي يحبك كل يوم ❤️</footer>
+</div>
+
+<!-- مشغل الأغنية من يوتيوب (يُحمَّل بعد كتابة كلمة السر الصحيحة) -->
+<div id="songHolder"></div>
+
+<script type="module">
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
+/* ===== شاشة القفل وكلمة السر ===== */
+const correct = "1512026";
+const VIDEO_ID = "HVgy8Ge0GJQ";
+const lock = document.getElementById("lock");
+const pwd = document.getElementById("pwd");
+const err = document.getElementById("err");
+
+function playSong() {
+  if (document.getElementById("songFrame")) return;
+  const iframe = document.createElement("iframe");
+  iframe.id = "songFrame";
+  iframe.allow = "autoplay; encrypted-media";
+  iframe.src = `https://www.youtube.com/embed/${VIDEO_ID}?autoplay=1&loop=1&playlist=${VIDEO_ID}&controls=0`;
+  document.getElementById("songHolder").appendChild(iframe);
+}
+
+function unlock() {
+  if (pwd.value.trim() === correct) {
+    lock.classList.add("hide");
+    err.textContent = "";
+    playSong(); // يتم التشغيل بعد نقرة المستخدم لتجنب منع المتصفح
+  } else {
+    err.textContent = "إنتي مش فاكرة اليوم دا 😢";
+    err.classList.remove("shake");
+    void err.offsetWidth;
+    err.classList.add("shake");
+    pwd.value = "";
+  }
+}
+document.getElementById("unlockBtn").addEventListener("click", unlock);
+pwd.addEventListener("keydown", e => { if (e.key === "Enter") unlock(); });
+
+/* ===== العداد الزمني من 15 يناير 2026 ===== */
+const startDate = new Date(2026, 0, 15); // 15 يناير 2026
+function updateTimer() {
+  const diff = Date.now() - startDate.getTime();
+  const totalDays = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const mins = Math.floor((diff % 3600000) / 60000);
+  const secs = Math.floor((diff % 60000) / 1000);
+  document.getElementById("dTotal").textContent = totalDays.toLocaleString("ar-EG");
+  document.getElementById("hh").textContent = hours;
+  document.getElementById("mm").textContent = mins;
+  document.getElementById("ss").textContent = secs;
+}
+updateTimer();
+setInterval(updateTimer, 1000);
+
+/* ===== ظهور الرسائل عند التمرير ===== */
+const obs = new IntersectionObserver(entries => {
+  entries.forEach((en, i) => {
+    if (en.isIntersecting) {
+      setTimeout(() => en.target.classList.add("show"), i * 150);
+      obs.unobserve(en.target);
+    }
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll(".messages .glass").forEach(el => obs.observe(el));
+
+/* ===== خلفية الورود والقلوب ===== */
+const bg = document.getElementById("bgFloat");
+const icons = ["🌹", "❤️", "💖", "🌸", "💕"];
+setInterval(() => {
+  const s = document.createElement("span");
+  s.textContent = icons[Math.floor(Math.random() * icons.length)];
+  s.style.left = Math.random() * 100 + "vw";
+  s.style.fontSize = (16 + Math.random() * 26) + "px";
+  const dur = 8 + Math.random() * 6;
+  s.style.animationDuration = dur + "s";
+  bg.appendChild(s);
+  setTimeout(() => s.remove(), dur * 1000);
+}, 500);
+
+/* ===== الهدايا ثلاثية الأبعاد ===== */
+const wrap = document.getElementById("giftCanvasWrap");
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+camera.position.set(0, 1, 6);
+scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+const light = new THREE.DirectionalLight(0xffffff, 1.2);
+light.position.set(3, 5, 4);
+scene.add(light);
+
+const mat = (c, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .5, ...extra });
+
+// آيس كوفي
+function makeCoffee() {
+  const g = new THREE.Group();
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.42, 1.6, 32), mat(0xffffff, { transparent: true, opacity: 0.85 }));
+  const drink = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.38, 1.35, 32), mat(0x8b5a2b));
+  drink.position.y = -0.1;
+  const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.12, 32), mat(0x222222));
+  lid.position.y = 0.86;
+  const straw = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.4, 12), mat(0xff5c8a));
+  straw.position.set(0.15, 1.5, 0);
+  straw.rotation.z = -0.15;
+  g.add(cup, drink, lid, straw);
+  for (let i = 0; i < 4; i++) {
+    const ice = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), mat(0xbfe9ff, { transparent: true, opacity: 0.7 }));
+    ice.position.set((Math.random() - .5) * .5, 0.3 + i * 0.15, (Math.random() - .5) * .4);
+    ice.rotation.set(Math.random(), Math.random(), Math.random());
+    g.add(ice);
+  }
+  return g;
+}
+
+// شاورما فراخ
+function makeShawarma() {
+  const g = new THREE.Group();
+  const wrapM = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 2.2, 32), mat(0xf3d9a4));
+  const filling = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2.1, 32), mat(0xc97a3a));
+  const tomato = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.15, 32), mat(0xe03a3a));
+  tomato.position.y = 0.3;
+  const pickles = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.12, 32), mat(0x6fbf4a));
+  pickles.position.y = -0.4;
+  [wrapM, filling, tomato, pickles].forEach(m => { m.rotation.z = Math.PI / 2; g.add(m); });
+  return g;
+}
+
+// دبدوب
+function makeTeddy() {
+  const g = new THREE.Group();
+  const brown = 0xa0622d;
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.8, 32, 32), mat(brown));
+  body.scale.set(1, 1.2, 0.9);
+  body.position.y = -0.5;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.6, 32, 32), mat(brown));
+  head.position.y = 0.8;
+  const muzzle = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 24), mat(0xf0d0a8));
+  muzzle.position.set(0, 0.7, 0.5);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 16), mat(0x222222));
+  nose.position.set(0, 0.8, 0.82);
+  g.add(body, head, muzzle, nose);
+  [-0.25, 0.25].forEach(x => {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), mat(0x111111));
+    eye.position.set(x, 1, 0.52);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 16), mat(brown));
+    ear.position.set(x * 1.6, 1.35, 0);
+    const arm = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), mat(brown));
+    arm.position.set(x * 1.7, -0.4, 0.2);
+    const leg = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 16), mat(brown));
+    leg.scale.set(1, 0.7, 1.2);
+    leg.position.set(x * 0.9, -1.4, 0.3);
+    g.add(eye, ear, arm, leg);
+  });
+  return g;
+}
+
+const models = { coffee: makeCoffee(), shawarma: makeShawarma(), teddy: makeTeddy() };
+let current = null;
+function showGift(name) {
+  if (current) scene.remove(current);
+  current = models[name];
+  scene.add(current);
+}
+document.querySelectorAll("[data-gift]").forEach(b =>
+  b.addEventListener("click", () => showGift(b.dataset.gift)));
+showGift("teddy");
+
+function animate(t) {
+  requestAnimationFrame(animate);
+  if (current) {
+    current.rotation.y += 0.01;
+    current.position.y = Math.sin(t / 600) * 0.15;
+  }
+  renderer.render(scene, camera);
+}
+animate(0);
+
+window.addEventListener("resize", () => {
+  camera.aspect = wrap.clientWidth / wrap.clientHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+});
+</script>
+</body>
+</html>
